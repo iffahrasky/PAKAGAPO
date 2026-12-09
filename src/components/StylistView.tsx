@@ -777,6 +777,14 @@ export function StylistView({
                         colorHex: '#9E322E',
                         url: 'https://vt.tiktok.com/ZS95gbaMUS7y9-yKNaR/',
                       },
+                      {
+                        id: 'look-02-specs',
+                        name: 'Roselife Retro Narrow Oval Eyeglasses',
+                        store: 'Shopee',
+                        priceRM: 3.47,
+                        colorHex: '#6B2D26',
+                        url: 'https://shopee.com.my/Roselife-Japanese-Retro-Transparent-Lens-Brown-Narrow-Oval-Eyeglasses-for-Women-Girls-Resin-Plain-Glass-Spectacles-Outdoor-Daily-Wear-Fashion-Eyewear-i.303771721.21085142084?extraParams=%7B%22display_model_id%22%3A225727530803%2C%22model_selection_logic%22%3A3%7D&image_ids=sg-11134201-7rbl8-lmphr287rjh66e',
+                      },
                     ]
                   : undefined
               }
