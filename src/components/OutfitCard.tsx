@@ -1,6 +1,6 @@
 import { Bookmark, Check, ExternalLink, ShoppingBag } from 'lucide-react';
 import { STORES } from '../data/catalog';
-import { OutfitSuggestion, PricedOutfitItem } from '../types/stylist';
+import { HijabSuggestion, OutfitSuggestion, PricedOutfitItem } from '../types/stylist';
 import { formatRM } from '../utils/stylistEngine';
 import { OutfitSchematicBoard } from './OutfitSchematicBoard';
 
@@ -12,11 +12,38 @@ const FLAGSHIP_PHOTO_IDS = new Set([
   'outfit-eo-05',
 ]);
 
+export interface OutfitItemOverride {
+  name?: string;
+  store?: string;
+  priceRM?: number;
+  url?: string;
+  colorHex?: string;
+}
+
+export interface ExtraOutfitItem {
+  id: string;
+  name: string;
+  store: string;
+  priceRM: number;
+  colorHex: string;
+  url: string;
+}
+
 interface OutfitCardProps {
   outfit: OutfitSuggestion;
   index: number;
   isPremium: boolean;
   isSaved: boolean;
+  customImagePath?: string;
+  customTitle?: string;
+  customSubtitle?: string;
+  customComplianceNote?: string;
+  customWeatherNote?: string;
+  customHijabSuggestion?: HijabSuggestion;
+  customHijabLabel?: string;
+  itemOverrides?: Record<number, OutfitItemOverride>;
+  excludeItemIndices?: number[];
+  extraItems?: ExtraOutfitItem[];
   onToggleSave: (outfit: OutfitSuggestion) => void;
   onQuickBuyPartner: (item: PricedOutfitItem) => void;
 }
@@ -26,10 +53,63 @@ export function OutfitCard({
   index,
   isPremium,
   isSaved,
+  customImagePath,
+  customTitle,
+  customSubtitle,
+  customComplianceNote,
+  customWeatherNote,
+  customHijabSuggestion,
+  customHijabLabel,
+  itemOverrides,
+  excludeItemIndices,
+  extraItems,
   onToggleSave,
   onQuickBuyPartner,
 }: OutfitCardProps) {
-  const showPhoto = FLAGSHIP_PHOTO_IDS.has(outfit.id);
+  const displayTitle = customTitle ?? outfit.title;
+  const displaySubtitle = customSubtitle ?? outfit.subtitle;
+  const displayComplianceNote = customComplianceNote ?? outfit.complianceNote;
+  const displayWeatherNote = customWeatherNote ?? outfit.weatherNote;
+  const displayHijab = customHijabSuggestion ?? outfit.hijabSuggestion;
+  const displayHijabLabel = customHijabLabel ?? 'Hijab suggestion';
+  const imageSrc = customImagePath ?? outfit.imagePath;
+  const showPhoto = Boolean(customImagePath) || FLAGSHIP_PHOTO_IDS.has(outfit.id);
+  const isCustomCollage = Boolean(customImagePath);
+  const excludedSet = new Set(excludeItemIndices ?? []);
+  const visibleItems = outfit.items
+    .map((item, itemIndex) => ({ item, itemIndex }))
+    .filter(({ itemIndex }) => !excludedSet.has(itemIndex));
+
+  const extraItemsList = extraItems ?? [];
+  const visibleTotalRM = visibleItems.reduce((sum, { item, itemIndex }) => {
+    const override = itemOverrides?.[itemIndex];
+    if (override?.priceRM !== undefined) {
+      return sum + override.priceRM;
+    }
+    return sum + item.finalPriceRM;
+  }, 0);
+  const extraTotalRM = extraItemsList.reduce((sum, item) => sum + item.priceRM, 0);
+
+  const displayFinalTotalRM = Math.round((visibleTotalRM + extraTotalRM) * 100) / 100;
+
+  const displayTotalSavingsRM =
+    Math.round(
+      visibleItems.reduce((sum, { item, itemIndex }) => {
+        const override = itemOverrides?.[itemIndex];
+        if (override?.priceRM !== undefined || override?.store) {
+          return sum;
+        }
+        return sum + item.discountAmountRM;
+      }, 0) * 100
+    ) / 100;
+
+  const displayPartnerItemCount = visibleItems.filter(({ item, itemIndex }) => {
+    const override = itemOverrides?.[itemIndex];
+    if (override?.store) {
+      return false;
+    }
+    return STORES[item.store]?.isPartner ?? false;
+  }).length;
 
   return (
     <article
@@ -38,12 +118,25 @@ export function OutfitCard({
     >
       <div>
         {showPhoto ? (
-          <div className="relative aspect-[3/4] bg-[#F1F0EC] overflow-hidden">
+          <div
+            className={`relative aspect-[3/4] overflow-hidden ${
+              isCustomCollage
+                ? imageSrc.includes('image_b04842d9') ||
+                  imageSrc.includes('image_2fa29ce1')
+                  ? 'bg-[#EAEBE6]'
+                  : imageSrc.includes('image_303c345e')
+                    ? 'bg-[#F3EFE6]'
+                    : 'bg-white'
+                : 'bg-[#F1F0EC]'
+            }`}
+          >
             <img
-              src={outfit.imagePath}
-              alt={`${outfit.title} editorial campus lookbook flat-lay`}
+              src={imageSrc}
+              alt={`${displayTitle} editorial campus lookbook flat-lay`}
               referrerPolicy="no-referrer"
-              className="w-full h-full object-cover"
+              className={`w-full h-full ${
+                isCustomCollage ? 'object-contain' : 'object-cover'
+              }`}
             />
           </div>
         ) : (
@@ -68,33 +161,33 @@ export function OutfitCard({
             </div>
 
             <h3 className="font-display text-lg font-semibold text-[#141413] leading-snug">
-              {outfit.title}
+              {displayTitle}
             </h3>
             <p className="text-sm text-[#5C5B57] leading-relaxed">
-              {outfit.subtitle}
+              {displaySubtitle}
             </p>
           </div>
 
           <div className="py-3 border-t border-b border-[#ECEBE6] space-y-1.5 text-xs text-[#494844]">
             <p>
               <span className="font-semibold text-[#141413]">Dress code:</span>{' '}
-              {outfit.complianceNote}
+              {displayComplianceNote}
             </p>
             <p>
               <span className="font-semibold text-[#141413]">Weather fit:</span>{' '}
-              {outfit.weatherNote}
+              {displayWeatherNote}
             </p>
-            {outfit.hijabSuggestion && (
+            {displayHijab && (
               <p className="flex items-start gap-1.5">
                 <span
                   className="w-3 h-3 rounded-sm border border-black/15 shrink-0 mt-0.5"
-                  style={{ backgroundColor: outfit.hijabSuggestion.colorHex }}
+                  style={{ backgroundColor: displayHijab.colorHex }}
                   aria-hidden="true"
                 />
                 <span>
-                  <span className="font-semibold text-[#141413]">Hijab suggestion:</span>{' '}
-                  {outfit.hijabSuggestion.shadeName} ({outfit.hijabSuggestion.fabric}) —{' '}
-                  {outfit.hijabSuggestion.styleTip}
+                  <span className="font-semibold text-[#141413]">{displayHijabLabel}:</span>{' '}
+                  {displayHijab.shadeName} ({displayHijab.fabric}) —{' '}
+                  {displayHijab.styleTip}
                 </span>
               </p>
             )}
@@ -107,14 +200,18 @@ export function OutfitCard({
               </span>
               <span className="text-[#2B4C3B] font-medium font-mono-tabular">
                 {isPremium
-                  ? `${outfit.partnerItemCount} Partner Items (5% Off)`
-                  : `${outfit.partnerItemCount} Partner Items (5% Off w/ Premium)`}
+                  ? `${displayPartnerItemCount} Partner Items (5% Off)`
+                  : `${displayPartnerItemCount} Partner Items (5% Off w/ Premium)`}
               </span>
             </div>
 
             <ul className="divide-y divide-[#F0EFEA]">
-              {outfit.items.map((item) => {
+              {visibleItems.map(({ item, itemIndex }) => {
                 const storeMeta = STORES[item.store];
+                const override = itemOverrides?.[itemIndex];
+                const overrideUrl = override?.url;
+                const itemHref = overrideUrl ?? item.directPurchaseUrl;
+                const hasCustomStore = Boolean(override?.store);
                 return (
                   <li
                     key={item.id}
@@ -125,24 +222,24 @@ export function OutfitCard({
                     <div className="min-w-0 flex items-start gap-2.5">
                       <span
                         className="w-3.5 h-3.5 rounded-sm border border-black/15 shrink-0 mt-1"
-                        style={{ backgroundColor: item.colorHex }}
+                        style={{ backgroundColor: override?.colorHex ?? item.colorHex }}
                         aria-hidden="true"
                       />
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-[#141413] leading-tight">
-                          {item.name}
+                          {override?.name ?? item.name}
                         </p>
                         <p className="text-xs text-[#5C5B57] mt-0.5">
                           <span
                             className={
-                              storeMeta.isPartner
+                              !hasCustomStore && storeMeta.isPartner
                                 ? 'font-semibold text-[#2B4C3B]'
                                 : 'font-medium text-[#494844]'
                             }
                           >
-                            {item.store}
+                            {override?.store ?? item.store}
                           </span>
-                          {storeMeta.isPartner
+                          {!hasCustomStore && storeMeta.isPartner
                             ? isPremium
                               ? ' · Member 5% Off'
                               : ' · Official Partner'
@@ -154,7 +251,11 @@ export function OutfitCard({
 
                     <div className="text-right shrink-0 flex flex-col items-end gap-1">
                       <div className="font-mono-tabular text-xs">
-                        {item.isPartnerDiscounted ? (
+                        {override?.priceRM !== undefined ? (
+                          <span className="font-medium text-[#141413]">
+                            {formatRM(override.priceRM)}
+                          </span>
+                        ) : item.isPartnerDiscounted ? (
                           <div className="flex items-center gap-1.5">
                             <span className="line-through text-[#8C8A84]">
                               {formatRM(item.originalPriceRM)}
@@ -170,7 +271,7 @@ export function OutfitCard({
                         )}
                       </div>
 
-                      {storeMeta.isPartner ? (
+                      {!overrideUrl && !hasCustomStore && storeMeta.isPartner ? (
                         <button
                           type="button"
                           onClick={() => onQuickBuyPartner(item)}
@@ -181,7 +282,7 @@ export function OutfitCard({
                         </button>
                       ) : (
                         <a
-                          href={item.directPurchaseUrl}
+                          href={itemHref}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 text-xs font-medium text-[#5C5B57] hover:text-[#141413] whitespace-nowrap"
@@ -194,6 +295,48 @@ export function OutfitCard({
                   </li>
                 );
               })}
+              {extraItemsList.map((extra) => (
+                <li
+                  key={extra.id}
+                  className="py-2.5 flex items-start justify-between gap-3"
+                >
+                  <div className="min-w-0 flex items-start gap-2.5">
+                    <span
+                      className="w-3.5 h-3.5 rounded-sm border border-black/15 shrink-0 mt-1"
+                      style={{ backgroundColor: extra.colorHex }}
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-[#141413] leading-tight">
+                        {extra.name}
+                      </p>
+                      <p className="text-xs text-[#5C5B57] mt-0.5">
+                        <span className="font-medium text-[#494844]">
+                          {extra.store}
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="text-right shrink-0 flex flex-col items-end gap-1">
+                    <div className="font-mono-tabular text-xs">
+                      <span className="font-medium text-[#141413]">
+                        {formatRM(extra.priceRM)}
+                      </span>
+                    </div>
+
+                    <a
+                      href={extra.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#5C5B57] hover:text-[#141413] whitespace-nowrap"
+                    >
+                      Store Link
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
@@ -204,11 +347,11 @@ export function OutfitCard({
           <p className="text-xs text-[#5C5B57]">Complete Look Estimate</p>
           <div className="flex items-baseline gap-2 font-mono-tabular">
             <span className="text-base font-semibold text-[#141413]">
-              {formatRM(outfit.finalTotalRM)}
+              {formatRM(displayFinalTotalRM)}
             </span>
-            {outfit.totalSavingsRM > 0 && (
+            {displayTotalSavingsRM > 0 && (
               <span className="text-xs font-medium text-[#2B4C3B]">
-                Save {formatRM(outfit.totalSavingsRM)}
+                Save {formatRM(displayTotalSavingsRM)}
               </span>
             )}
           </div>

@@ -81,6 +81,142 @@ export function StylistView({
     onUpdateCriteria({ priorityCategory: category });
   };
 
+  const activePalette =
+    suggestions[0]?.palette ??
+    PALETTE_OPTIONS.find((p) => p.id === criteria.palette) ??
+    PALETTE_OPTIONS[0];
+
+  const fourthDesignSlot: OutfitSuggestion = {
+    id: 'outfit-design-04',
+    title: 'Blush Oversized Shirt, Butter Knit & Cream Trousers',
+    subtitle:
+      'Relaxed blush pink collared shirt layered over a butter-yellow ribbed top and cream wide-leg pleated trousers with a woven knot bag and blush flat sandals',
+    imagePath: '/assets/aistudio/image_303c345e.png',
+    palette: activePalette,
+    complianceNote:
+      'Long-sleeve blush collared overshirt layered over a butter top and full-length cream tailored trousers meet campus modest and smart-casual guidelines; pair with closed-toe flats for labs.',
+    weatherNote:
+      'Lightweight cotton shirt layered over a breathable top with airy wide-leg trousers adapts easily from warm campus walks to air-conditioned lecture halls.',
+    hijabSuggestion: {
+      shadeName: 'Warm Gold & Champagne',
+      colorHex: '#D4AF37',
+      fabric: 'Gold Hoops & Aviator Frames',
+      styleTip:
+        'Sculpted gold hoop earrings and light-tint aviator glasses polish the relaxed blush overshirt and butter knit.',
+    },
+    compliantGuidelines: [criteria.guideline],
+    weatherFit: [criteria.weather],
+    items: [
+      {
+        id: 'design-04-top',
+        name: 'Top Piece (Placeholder)',
+        category: 'top',
+        colorName: 'Soft Ivory',
+        colorHex: activePalette.swatches[0] ?? '#F3EFE6',
+        store: 'Uniqlo',
+        priceRM: 0,
+        originalPriceRM: 0,
+        finalPriceRM: 0,
+        discountAmountRM: 0,
+        isPartnerDiscounted: false,
+        isPriorityMatched: false,
+        sku: 'DESIGN-04-TOP',
+        sizes: ['S', 'M', 'L'],
+        material: 'Cotton Blend',
+        directQuery: 'campus top',
+        directPurchaseUrl: 'https://www.uniqlo.com/my/en/',
+      },
+      {
+        id: 'design-04-bottom',
+        name: 'Bottom Piece (Placeholder)',
+        category: 'bottom',
+        colorName: 'Warm Oat',
+        colorHex: activePalette.swatches[1] ?? '#E8DFD1',
+        store: 'F.O.S',
+        priceRM: 0,
+        originalPriceRM: 0,
+        finalPriceRM: 0,
+        discountAmountRM: 0,
+        isPartnerDiscounted: false,
+        isPriorityMatched: false,
+        sku: 'DESIGN-04-BTM',
+        sizes: ['S', 'M', 'L'],
+        material: 'Twill / Cotton',
+        directQuery: 'campus skirt trousers',
+        directPurchaseUrl: 'https://www.fos.com.my/',
+      },
+      {
+        id: 'design-04-hijab',
+        name: 'Hijab / Accessory (Placeholder)',
+        category: 'accessory',
+        colorName: 'Blush Tint',
+        colorHex: activePalette.swatches[2] ?? '#E9D6D9',
+        store: 'Muji',
+        priceRM: 0,
+        originalPriceRM: 0,
+        finalPriceRM: 0,
+        discountAmountRM: 0,
+        isPartnerDiscounted: false,
+        isPriorityMatched: false,
+        sku: 'DESIGN-04-ACC',
+        sizes: ['Free Size'],
+        material: 'Voile / Canvas',
+        directQuery: 'shawl bag',
+        directPurchaseUrl: 'https://www.muji.com/my/',
+      },
+      {
+        id: 'design-04-footwear',
+        name: 'Footwear Piece (Placeholder)',
+        category: 'footwear',
+        colorName: 'Cream',
+        colorHex: '#EFECE6',
+        store: 'Uniqlo',
+        priceRM: 0,
+        originalPriceRM: 0,
+        finalPriceRM: 0,
+        discountAmountRM: 0,
+        isPartnerDiscounted: false,
+        isPriorityMatched: false,
+        sku: 'DESIGN-04-SHOE',
+        sizes: ['37', '38', '39'],
+        material: 'Faux Leather',
+        directQuery: 'campus flats',
+        directPurchaseUrl: 'https://www.uniqlo.com/my/en/',
+      },
+      {
+        id: 'design-04-shoe',
+        name: 'Blush Pink Braided Flat Sandals',
+        category: 'footwear',
+        colorName: 'Blush Pink',
+        colorHex: '#F7C6D2',
+        store: 'Uniqlo',
+        priceRM: 0,
+        originalPriceRM: 0,
+        finalPriceRM: 0,
+        discountAmountRM: 0,
+        isPartnerDiscounted: false,
+        isPriorityMatched: false,
+        sku: 'DESIGN-04-SHOE-2',
+        sizes: ['37', '38', '39'],
+        material: 'Faux Leather',
+        directQuery: 'blush flat sandals',
+        directPurchaseUrl: 'https://www.uniqlo.com/my/en/',
+      },
+    ],
+    originalTotalRM: 0,
+    finalTotalRM: 0,
+    totalSavingsRM: 0,
+    partnerItemCount: 0,
+    matchScore: 90,
+  };
+
+  const displayedSuggestions =
+    suggestions.length === 3
+      ? [suggestions[0], suggestions[1], fourthDesignSlot]
+      : suggestions.length > 3
+        ? [suggestions[0], suggestions[1], ...suggestions.slice(3)]
+        : suggestions;
+
   return (
     <div className="space-y-12 pb-16">
       {/* Editorial Hero Split */}
@@ -446,7 +582,7 @@ export function StylistView({
             <p className="text-xs font-medium text-[#5C5B57]">
               {activeWeather.label} ({activeWeather.tempCelsius}°C) · {activeGuideline.label} ·{' '}
               <span className="font-mono-tabular">
-                {suggestions.length} of {maxSuggestions} Suggestions
+                {displayedSuggestions.length} of {Math.max(maxSuggestions, displayedSuggestions.length)} Suggestions
               </span>
             </p>
             <h2 className="font-display text-2xl font-semibold text-[#141413] mt-1">
@@ -470,13 +606,180 @@ export function StylistView({
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
           data-testid="suggestions-grid"
         >
-          {suggestions.map((outfit, index) => (
+          {displayedSuggestions.map((outfit, index) => (
             <OutfitCard
               key={outfit.id}
               outfit={outfit}
               index={index}
               isPremium={isPremium}
               isSaved={savedIds.has(outfit.id)}
+              customImagePath={
+                index === 0
+                  ? '/assets/aistudio/image_4a0da30c.png'
+                  : index === 1
+                    ? '/assets/aistudio/image_2fa29ce1.png'
+                    : index === 2
+                      ? '/assets/aistudio/image_303c345e.png'
+                      : undefined
+              }
+              customTitle={
+                index === 0
+                  ? 'Butter Lily Cardigan & Blush Maxi Skirt'
+                  : index === 1
+                    ? 'Butter Linen Shirt, Burgundy Tie & Baggy Denim'
+                    : undefined
+              }
+              customSubtitle={
+                index === 0
+                  ? 'Soft pastel knitwear and gathered maxi skirt styled with a bow bag and Mary Jane flats for cozy lecture days'
+                  : index === 1
+                    ? 'Relaxed butter-yellow collared linen shirt and maroon necktie paired with baggy embroidered jeans, burgundy glasses, and star-motif low-top sneakers'
+                    : undefined
+              }
+              customComplianceNote={
+                index === 0
+                  ? 'Long-sleeve butter knit cardigan, ankle-length blush maxi skirt, pastel chiffon hijab, and closed-toe Mary Jane flats meet campus modest & smart-casual dress codes.'
+                  : index === 1
+                    ? 'Long-sleeve butter linen collared shirt, full-length wide-leg denim jeans, and closed-toe low-top sneakers satisfy campus smart-casual and workshop dress codes.'
+                    : undefined
+              }
+              customWeatherNote={
+                index === 0
+                  ? 'Cozy butter-yellow knit cardigan keeps comfortable in chilly air-conditioned lecture halls, while the flowy blush maxi skirt and breathable shimmer shawl stay light outdoors.'
+                  : index === 1
+                    ? 'Breathable long-sleeve linen shirt stays cool outdoors while relaxed-fit jeans and cushioned low-top sneakers handle brisk walks and lecture halls.'
+                    : undefined
+              }
+              customHijabLabel={
+                index === 1
+                  ? 'Tie suggestion'
+                  : index === 2
+                    ? 'Accessory suggestion'
+                    : undefined
+              }
+              customHijabSuggestion={
+                index === 0
+                  ? {
+                      shadeName: 'Pastel Blush Pink',
+                      colorHex: '#F3C7D4',
+                      fabric: 'Pashmina Silk Shimmer',
+                      styleTip:
+                        'Softly draped over the shoulders to match the blush maxi skirt and lily motif on the butter knit cardigan.',
+                    }
+                  : index === 1
+                    ? {
+                        shadeName: 'Deep Burgundy',
+                        colorHex: '#6F1D28',
+                        fabric: 'Satin Necktie',
+                        styleTip:
+                          'Slim-cut maroon tie knotted neatly under the butter linen collar to echo the burgundy frames and sneaker accents.',
+                      }
+                    : undefined
+              }
+              itemOverrides={
+                index === 0
+                  ? {
+                      0: {
+                        name: 'Lily Bloom Flower Loose Knit Cardigan',
+                        store: 'Shopee',
+                        priceRM: 98.45,
+                        url: 'https://shopee.com.my/product/265150785/56468771731',
+                      },
+                      1: {
+                        name: "Women's Tiered Maxi Skirt - High Waist, Soft Fabric",
+                        store: 'Shopee',
+                        priceRM: 36.19,
+                        url: "https://shopee.com.my/Women's-Tiered-Maxi-Skirt---High-Waist--Soft-Fabric--White--Pink--Black-amp;-Blue-i.1584065246.55119896066",
+                      },
+                      2: {
+                        name: 'NUHA Shimmer Shawl',
+                        store: 'Shopee',
+                        priceRM: 28.49,
+                        colorHex: '#F3C7D4',
+                        url: 'https://shopee.com.my/Alawiyahijab-Nuha-Shimmer-Shawl-(Pashmina-Silk-Shimmer)-i.626067040.43920635821',
+                      },
+                      3: {
+                        name: 'Lace Flower Mary Jane Flat Shoes',
+                        store: 'Shopee',
+                        priceRM: 50.48,
+                        colorHex: '#F5A9B8',
+                        url: 'https://shopee.com.my/Lace-Flower-Mary-Jane-Flat-Shoes-Gentle-Style-for-Women-Same-Day-Delivery-Available-i.1795845193.54467557327',
+                      },
+                    }
+                  : index === 1
+                    ? {
+                        0: {
+                          name: 'Butter Yellow Collared Linen Shirt',
+                          store: 'TikTok Shop',
+                          priceRM: 35.9,
+                          url: 'https://vt.tiktok.com/ZS95gVqsD3Fe4-gRNyH/',
+                        },
+                        2: {
+                          name: 'Baggy Embroidered Denim Jeans',
+                          store: 'TikTok Shop',
+                          priceRM: 34.78,
+                          colorHex: '#1E3A5F',
+                          url: 'https://vt.tiktok.com/ZS95gq2AEKh1G-hC56b/',
+                        },
+                        3: {
+                          name: 'Burgundy Satin Necktie',
+                          store: 'TikTok Shop',
+                          priceRM: 8.66,
+                          colorHex: '#B91C1C',
+                          url: 'https://vt.tiktok.com/ZS95gqoPkX6yd-WaMxX/',
+                        },
+                      }
+                    : index === 2
+                      ? {
+                          0: {
+                            name: 'Blush Oversized Button-Up Shirt',
+                            store: 'Shopee',
+                            priceRM: 21.0,
+                            url: 'https://shopee.com.my/baju-muslimah-plus-size-lengan-panjang-crop-top-for-women-kemeja-perempuan-outfit-wanita-baggy-tshirt-white-blouse-labuh-i.510942212.27051462700?extraParams=%7B%22display_model_id%22%3A232850537441%2C%22model_selection_logic%22%3A3%7D&image_ids=my-11134207-7r98o-lvyb5np79pbt36',
+                          },
+                          1: {
+                            name: 'Butter Yellow Knitted Sleeveless Top',
+                            store: 'Shopee',
+                            priceRM: 16.39,
+                            url: "https://shopee.com.my/Women's-Fashion-Clothing-Plain-Color-Knitted-Sleeveless-Shirt-Soft-And-Comfortable-Fabric-Sleeveless-Top-Camisole-i.716864365.22481496671?extraParams=%7B%22display_model_id%22%3A214609220528%2C%22model_selection_logic%22%3A3%7D&image_ids=th-11134207-7qul6-lj9svad9kkbsbd",
+                          },
+                          2: {
+                            name: 'PANDAEYES ERIKA Linen Wide-Leg Pants',
+                            store: 'TikTok Shop',
+                            priceRM: 24.77,
+                            colorHex: '#F7EFE2',
+                            url: 'https://vt.tiktok.com/ZS95g9u3bMj8u-p1TzO/',
+                          },
+                          3: {
+                            name: 'Butter Yellow Woven Knotted Handbag',
+                            store: 'TikTok Shop',
+                            priceRM: 22.41,
+                            colorHex: '#F7E79C',
+                            url: 'https://vt.tiktok.com/ZS95gxbuWjaTt-4VssZ/',
+                          },
+                          4: {
+                            store: 'TikTok Shop',
+                            priceRM: 30.3,
+                            url: 'https://vt.tiktok.com/ZS95gChJfvQ3P-yS9uh/',
+                          },
+                        }
+                      : undefined
+              }
+              excludeItemIndices={index === 1 ? [1] : undefined}
+              extraItems={
+                index === 1
+                  ? [
+                      {
+                        id: 'look-02-shoe',
+                        name: 'Burgundy & Brown Star Low-Top Sneakers',
+                        store: 'TikTok Shop',
+                        priceRM: 22.97,
+                        colorHex: '#9E322E',
+                        url: 'https://vt.tiktok.com/ZS95gbaMUS7y9-yKNaR/',
+                      },
+                    ]
+                  : undefined
+              }
               onToggleSave={onToggleSave}
               onQuickBuyPartner={onQuickBuyPartner}
             />
